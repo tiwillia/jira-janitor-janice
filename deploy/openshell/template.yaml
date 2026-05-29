@@ -28,7 +28,7 @@ parameters:
     value: Epic
   - name: SANKEY_MAX_ISSUES
     description: Maximum issues to process per run
-    value: "50"
+    value: "5"
   - name: SANKEY_DRY_RUN
     description: When true, classify but do not update Jira
     value: "true"
