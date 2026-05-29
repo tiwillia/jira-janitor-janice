@@ -29,10 +29,14 @@ def load_prompt(name: str, required: bool = False) -> str | None:
 
 def load_mcp_servers() -> dict | None:
     mcp_path = CONFIG_DIR / "mcp.json"
-    if mcp_path.exists():
-        with open(mcp_path) as f:
-            return json.load(f)
-    return None
+    if not mcp_path.exists():
+        return None
+    with open(mcp_path) as f:
+        servers = json.load(f)
+    for config in servers.values():
+        if isinstance(config, dict) and "env" in config:
+            config["env"] = {k: os.path.expandvars(v) if isinstance(v, str) else v for k, v in config["env"].items()}
+    return servers
 
 
 def install_skills() -> list[Path]:
