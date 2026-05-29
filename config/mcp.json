@@ -1,8 +1,8 @@
 {
   "mcp-atlassian": {
     "type": "stdio",
-    "command": "uvx",
-    "args": ["mcp-atlassian"],
+    "command": "mcp-atlassian",
+    "args": [],
     "env": {
       "JIRA_URL": "https://redhat.atlassian.net",
       "JIRA_USERNAME": "${JIRA_USERNAME}",
