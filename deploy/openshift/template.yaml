@@ -23,6 +23,18 @@ parameters:
   - name: MAX_TURNS
     description: Maximum agent turns per run
     value: "50"
+  - name: SANKEY_PROJECT_KEY
+    description: Jira project key to classify (e.g., ROSAENG, OCM)
+    required: true
+  - name: SANKEY_ISSUE_TYPE
+    description: Issue type to classify
+    value: Epic
+  - name: SANKEY_MAX_ISSUES
+    description: Maximum issues to process per run
+    value: "50"
+  - name: SANKEY_DRY_RUN
+    description: When true, classify but do not update Jira
+    value: "true"
   - name: DEADLINE_SECONDS
     description: Hard time limit per job run
     value: "1800"
@@ -76,6 +88,14 @@ objects:
                       value: "${ANTHROPIC_MODEL}"
                     - name: MAX_TURNS
                       value: "${MAX_TURNS}"
+                    - name: SANKEY_PROJECT_KEY
+                      value: "${SANKEY_PROJECT_KEY}"
+                    - name: SANKEY_ISSUE_TYPE
+                      value: "${SANKEY_ISSUE_TYPE}"
+                    - name: SANKEY_MAX_ISSUES
+                      value: "${SANKEY_MAX_ISSUES}"
+                    - name: SANKEY_DRY_RUN
+                      value: "${SANKEY_DRY_RUN}"
                   resources:
                     requests:
                       cpu: ${CPU_REQUEST}

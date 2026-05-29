@@ -2,6 +2,7 @@ IMAGE_REGISTRY ?= quay.io/$(USER)
 IMAGE_NAME ?= jira-janitor-janice
 IMAGE_TAG ?= latest
 NAMESPACE ?= jira-janitor-janice
+SANKEY_PROJECT_KEY ?=
 IMAGE = $(IMAGE_REGISTRY)/$(IMAGE_NAME):$(IMAGE_TAG)
 
 # --- Setup ---
@@ -33,12 +34,14 @@ push: build  ## Build and push container image
 # --- OpenShift ---
 
 .PHONY: deploy-openshift
-deploy-openshift:  ## Deploy as CronJob to OpenShift
-	oc process -f deploy/openshift/template.yaml -p IMAGE=$(IMAGE) -p NAMESPACE=$(NAMESPACE) | oc apply -f -
+deploy-openshift:  ## Deploy as CronJob to OpenShift (requires SANKEY_PROJECT_KEY=...)
+	@test -n "$(SANKEY_PROJECT_KEY)" || (echo "ERROR: SANKEY_PROJECT_KEY is required" && exit 1)
+	oc process -f deploy/openshift/template.yaml -p IMAGE=$(IMAGE) -p NAMESPACE=$(NAMESPACE) -p SANKEY_PROJECT_KEY=$(SANKEY_PROJECT_KEY) | oc apply -f -
 
 .PHONY: deploy-openshell
-deploy-openshell:  ## Deploy as OpenShell sandbox on OpenShift
-	oc process -f deploy/openshell/template.yaml -p IMAGE=$(IMAGE) -p NAMESPACE=$(NAMESPACE) | oc apply -f -
+deploy-openshell:  ## Deploy as OpenShell sandbox on OpenShift (requires SANKEY_PROJECT_KEY=...)
+	@test -n "$(SANKEY_PROJECT_KEY)" || (echo "ERROR: SANKEY_PROJECT_KEY is required" && exit 1)
+	oc process -f deploy/openshell/template.yaml -p IMAGE=$(IMAGE) -p NAMESPACE=$(NAMESPACE) -p SANKEY_PROJECT_KEY=$(SANKEY_PROJECT_KEY) | oc apply -f -
 
 .PHONY: run-job
 run-job:  ## Trigger a one-off job run
@@ -65,8 +68,8 @@ typecheck:  ## Type-check Python code
 
 .PHONY: check-template
 check-template:  ## Validate OpenShift templates
-	oc process -f deploy/openshift/template.yaml --local -o yaml > /dev/null
-	oc process -f deploy/openshell/template.yaml --local -o yaml > /dev/null
+	oc process -f deploy/openshift/template.yaml --local -p SANKEY_PROJECT_KEY=TEST -o yaml > /dev/null
+	oc process -f deploy/openshell/template.yaml --local -p SANKEY_PROJECT_KEY=TEST -o yaml > /dev/null
 
 .PHONY: check-prompts
 check-prompts:  ## Verify required prompt files exist

@@ -76,7 +76,13 @@ def build_options() -> ClaudeAgentOptions:
         "GOOGLE_APPLICATION_CREDENTIALS",
         "ANTHROPIC_MODEL",
     ]
-    for var in provider_vars:
+    task_vars = [
+        "SANKEY_PROJECT_KEY",
+        "SANKEY_ISSUE_TYPE",
+        "SANKEY_MAX_ISSUES",
+        "SANKEY_DRY_RUN",
+    ]
+    for var in provider_vars + task_vars:
         val = os.environ.get(var)
         if val:
             agent_env[var] = val
@@ -85,7 +91,7 @@ def build_options() -> ClaudeAgentOptions:
 
     kwargs: dict = {
         "permission_mode": "default",
-        "allowed_tools": ["Bash", "Read", "Write", "Edit", "Grep", "Glob", "WebFetch", "WebSearch"],
+        "allowed_tools": ["Bash", "Read", "Write", "Edit", "Grep", "Glob", "Skill", "WebFetch", "WebSearch"],
         "max_turns": max_turns,
         "env": agent_env,
     }

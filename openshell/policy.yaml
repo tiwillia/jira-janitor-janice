@@ -13,6 +13,16 @@ network:
       host: "*.aiplatform.googleapis.com"
       port: 443
       protocol: rest
+    - name: atlassian
+      host: redhat.atlassian.net
+      port: 443
+      protocol: rest
+    - name: pypi
+      host: pypi.org
+      port: 443
+    - name: pypi-files
+      host: files.pythonhosted.org
+      port: 443
 
 filesystem:
   allow:
