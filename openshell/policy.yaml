@@ -1,0 +1,24 @@
+version: "1"
+network:
+  egress:
+    - name: anthropic-api
+      host: api.anthropic.com
+      port: 443
+      protocol: rest
+    - name: bedrock
+      host: bedrock-runtime.*.amazonaws.com
+      port: 443
+      protocol: rest
+    - name: vertex
+      host: "*.aiplatform.googleapis.com"
+      port: 443
+      protocol: rest
+
+filesystem:
+  allow:
+    - path: /opt/app-root/src
+      access: read
+    - path: /tmp
+      access: readwrite
+    - path: /opt/app-root
+      access: readwrite

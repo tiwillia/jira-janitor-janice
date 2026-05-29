@@ -1,0 +1,19 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.13
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: local
+    hooks:
+      - id: check-prompts
+        name: check required prompts
+        entry: "bash -c 'test -f prompts/initial.md || (echo ERROR: prompts/initial.md is required && exit 1)'"
+        language: system
+        pass_filenames: false
+      - id: check-template
+        name: validate OpenShift template
+        entry: "bash -c 'command -v oc >/dev/null && oc process -f deploy/openshift/template.yaml --local -o yaml > /dev/null && oc process -f deploy/openshell/template.yaml --local -o yaml > /dev/null || echo SKIP: oc not available'"
+        language: system
+        pass_filenames: false

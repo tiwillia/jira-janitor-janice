@@ -1,0 +1,8 @@
+pkiInitJob:
+  enabled: true       # Must stay enabled — generates JWT signing keys, not just TLS certs
+
+server:
+  disableTls: true     # Acceptable on private lab networks
+  workspaceDefaultStorageSize: 1Gi
+  auth:
+    allowUnauthenticatedUsers: true   # Lab-only — require auth in shared environments

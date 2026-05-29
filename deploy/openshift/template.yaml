@@ -1,0 +1,85 @@
+apiVersion: template.openshift.io/v1
+kind: Template
+metadata:
+  name: jira-janitor-janice
+  annotations:
+    description: "Claude agent running as a Job or CronJob on OpenShift"
+parameters:
+  - name: NAMESPACE
+    description: Target namespace
+    value: jira-janitor-janice
+  - name: IMAGE
+    description: Agent container image
+    value: quay.io/OWNER/jira-janitor-janice:latest
+  - name: SCHEDULE
+    description: CronJob schedule (cron expression). Leave empty to deploy as a suspended CronJob for manual triggers only.
+    value: "0 9 * * 1-5"
+  - name: TIMEZONE
+    description: CronJob timezone
+    value: America/New_York
+  - name: ANTHROPIC_MODEL
+    description: Claude model to use (e.g., claude-sonnet-4-6, claude-opus-4-6)
+    value: claude-sonnet-4-6
+  - name: MAX_TURNS
+    description: Maximum agent turns per run
+    value: "50"
+  - name: DEADLINE_SECONDS
+    description: Hard time limit per job run
+    value: "1800"
+  - name: CPU_REQUEST
+    value: 500m
+  - name: CPU_LIMIT
+    value: "2"
+  - name: MEMORY_REQUEST
+    value: 512Mi
+  - name: MEMORY_LIMIT
+    value: 2Gi
+objects:
+  - apiVersion: v1
+    kind: ServiceAccount
+    metadata:
+      name: jira-janitor-janice
+      namespace: ${NAMESPACE}
+
+  - apiVersion: batch/v1
+    kind: CronJob
+    metadata:
+      name: jira-janitor-janice
+      namespace: ${NAMESPACE}
+    spec:
+      schedule: "${SCHEDULE}"
+      timeZone: "${TIMEZONE}"
+      concurrencyPolicy: Forbid
+      successfulJobsHistoryLimit: 5
+      failedJobsHistoryLimit: 3
+      jobTemplate:
+        spec:
+          backoffLimit: 1
+          activeDeadlineSeconds: ${{DEADLINE_SECONDS}}
+          ttlSecondsAfterFinished: 86400
+          template:
+            metadata:
+              labels:
+                app: jira-janitor-janice
+            spec:
+              restartPolicy: Never
+              serviceAccountName: jira-janitor-janice
+              containers:
+                - name: agent
+                  image: ${IMAGE}
+                  imagePullPolicy: Always
+                  envFrom:
+                    - secretRef:
+                        name: agent-credentials
+                  env:
+                    - name: ANTHROPIC_MODEL
+                      value: "${ANTHROPIC_MODEL}"
+                    - name: MAX_TURNS
+                      value: "${MAX_TURNS}"
+                  resources:
+                    requests:
+                      cpu: ${CPU_REQUEST}
+                      memory: ${MEMORY_REQUEST}
+                    limits:
+                      cpu: ${CPU_LIMIT}
+                      memory: ${MEMORY_LIMIT}
